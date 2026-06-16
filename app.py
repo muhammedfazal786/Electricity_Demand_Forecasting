@@ -2,107 +2,194 @@ import streamlit as st
 import pandas as pd
 import matplotlib.pyplot as plt
 import joblib
+import datetime
 
-# -----------------------------------
+# ====================================
 # PAGE CONFIG
-# -----------------------------------
+# ====================================
 
 st.set_page_config(
     page_title="Electricity Demand Forecasting",
     page_icon="⚡",
     layout="wide"
 )
-st.sidebar.image(
-    "https://cdn-icons-png.flaticon.com/512/1046/1046857.png",
-    width=80
-)
-# -----------------------------------
-# LOAD DATA
-# -----------------------------------
 
-df = pd.read_csv("data/processed/cleaned_demand_data.csv")
+# ====================================
+# LOAD DATA
+# ====================================
+
+clean_df = pd.read_csv(
+    "data/processed/cleaned_demand_data.csv"
+)
+
+feature_df = pd.read_csv(
+    "data/processed/feature_engineered_data.csv"
+)
 
 # Load trained model
-model = joblib.load("models/demand_model.pkl")
+model = joblib.load(
+    "models/demand_model.pkl"
+)
 
-# -----------------------------------
-# SIDEBAR NAVIGATION
-# -----------------------------------
+# ====================================
+# SIDEBAR
+# ====================================
 
-st.sidebar.title("Navigation")
+st.sidebar.title("⚡ Navigation")
 
 page = st.sidebar.radio(
     "Go To",
-    ["Dashboard", "Prediction", "Analytics"]
+    [
+        "Dashboard",
+        "Prediction",
+        "Analytics"
+    ]
 )
 
-# ===================================
+# ====================================
 # DASHBOARD PAGE
-# ===================================
+# ====================================
 
 if page == "Dashboard":
 
-    st.title("⚡ Electricity Demand Forecasting Dashboard")
+    st.title(
+        "⚡ Electricity Demand Forecasting Dashboard"
+    )
 
     st.write(
         "AI-powered Electricity Demand Analysis & Forecasting"
     )
 
-    # -----------------------------
-    # DATASET PREVIEW
-    # -----------------------------
-
+    # Dataset Preview
     st.subheader("Dataset Preview")
 
-    st.dataframe(df.head())
+    st.dataframe(clean_df.head())
 
-    # -----------------------------
-    # GRAPH 1
-    # -----------------------------
+    # KPI Cards
+    col1, col2, col3 = st.columns(3)
+    col1.metric(
+    "Maximum Demand",
+    f"{clean_df['All_India_Demand'].max():.0f} MW"
+    )
 
-    st.subheader("All India Electricity Demand")
+    col2.metric(
+    "Minimum Demand",
+    f"{clean_df['All_India_Demand'].min():.0f} MW"
+    )
 
-    fig1, ax1 = plt.subplots(figsize=(14, 5))
+    col3.metric(
+    "Average Demand",
+    f"{clean_df['All_India_Demand'].mean():.0f} MW"
+    )
+
+# -----------------------------------
+# Peak Time & Lowest Time
+# -----------------------------------
+
+    peak_time = clean_df.loc[
+    clean_df["All_India_Demand"].idxmax(),
+    "Time"
+    ]
+
+    lowest_time = clean_df.loc[
+    clean_df["All_India_Demand"].idxmin(),
+    "Time"
+    ]
+    peak_time = pd.to_datetime(peak_time).strftime(
+    "%I:%M %p"
+    )
+
+    lowest_time = pd.to_datetime(lowest_time).strftime(
+    "%I:%M %p"
+    )
+
+    col4, col5 = st.columns(2)
+
+    col4.metric(
+    "Peak Time",
+    str(peak_time)
+    )
+
+    col5.metric(
+    "Lowest Time",
+    str(lowest_time)
+    )
+    
+# Graph 1 
+    st.subheader(
+        "All India Electricity Demand"
+    )
+
+    fig1, ax1 = plt.subplots(
+        figsize=(14, 6)
+    )
 
     ax1.plot(
-        df["All_India_Demand"],
-        color="blue",
+        clean_df["All_India_Demand"],
         linewidth=2
     )
 
-    ax1.set_title("All India Demand")
+    ax1.set_title(
+        "All India Electricity Demand"
+    )
 
-    ax1.set_xlabel("Time Index")
+    ax1.set_xlabel(
+        "Time Index"
+    )
 
-    ax1.set_ylabel("Demand (MW)")
+    ax1.set_ylabel(
+        "Demand (MW)"
+    )
 
     ax1.grid(True)
 
     st.pyplot(fig1)
 
-    # -----------------------------
-    # GRAPH 2
-    # -----------------------------
+    # Graph 2
+    st.subheader(
+        "Regional Demand Comparison"
+    )
 
-    st.subheader("Regional Demand Comparison")
+    fig2, ax2 = plt.subplots(
+        figsize=(14, 5)
+    )
 
-    fig2, ax2 = plt.subplots(figsize=(14, 6))
+    ax2.plot(
+        clean_df["North_Region"],
+        label="North"
+    )
 
-    ax2.plot(df["North_Region"], label="North")
+    ax2.plot(
+        clean_df["West_Region"],
+        label="West"
+    )
 
-    ax2.plot(df["West_Region"], label="West")
+    ax2.plot(
+        clean_df["South_Region"],
+        label="South"
+    )
 
-    ax2.plot(df["South_Region"], label="South")
+    ax2.plot(
+        clean_df["East_Region"],
+        label="East"
+    )
 
-    ax2.plot(df["East_Region"], label="East")
+    ax2.plot(
+        clean_df["NorthEast_Region"],
+        label="NorthEast"
+    )
 
-    ax2.plot(df["NorthEast_Region"], label="NorthEast")
+    ax2.set_title(
+        "Regional Electricity Demand"
+    )
 
-    ax2.set_title("Regional Electricity Demand Comparison")
+    ax2.set_xlabel(
+        "Time Index"
+    )
 
-    ax2.set_xlabel("Time Index")
-
-    ax2.set_ylabel("Demand (MW)")
+    ax2.set_ylabel(
+        "Demand (MW)"
+    )
 
     ax2.legend()
 
@@ -110,138 +197,189 @@ if page == "Dashboard":
 
     st.pyplot(fig2)
 
-# ===================================
+# ====================================
 # PREDICTION PAGE
-# ===================================
+# ====================================
 
 elif page == "Prediction":
 
-    st.title("🔮 Predict Electricity Demand")
+    st.title(
+        "🔮 Predict Electricity Demand"
+    )
 
-    # -----------------------------
-    # INPUTS
-    # -----------------------------
+    st.write(
+        "Predict electricity demand using time-based forecasting."
+    )
+    st.info(
+    "Model Used: Linear Regression | Accuracy (R²): 0.9998"
+    )
+
+    latest_row = feature_df.iloc[-1]
+
+    # ----------------------------
+    # USER INPUTS
+    # ----------------------------
+
+    st.subheader(
+        "Select Time"
+    )
 
     hour = st.slider(
         "Hour",
         0,
         23,
-        10
+        int(latest_row["Hour"])
     )
 
     minute = st.slider(
         "Minute",
         0,
         59,
-        30
+        int(latest_row["Minute"])
     )
 
-    north = st.number_input(
-        "North Region Demand",
-        value=65000
+    # ----------------------------
+    # AUTO FEATURES
+    # ----------------------------
+
+    peak_hour = int(
+        18 <= hour <= 22
     )
 
-    west = st.number_input(
-        "West Region Demand",
-        value=80000
+    current_day = datetime.datetime.now().strftime(
+        "%A"
     )
 
-    south = st.number_input(
-        "South Region Demand",
-        value=62000
+    is_weekend = int(
+        current_day in [
+            "Saturday",
+            "Sunday"
+        ]
     )
 
-    east = st.number_input(
-        "East Region Demand",
-        value=22000
+    demand_lag_1 = latest_row[
+        "Demand_Lag_1"
+    ]
+
+    demand_lag_2 = latest_row[
+        "Demand_Lag_2"
+    ]
+
+    demand_lag_3 = latest_row[
+        "Demand_Lag_3"
+    ]
+
+    rolling_avg_5 = latest_row[
+        "Rolling_Avg_5"
+    ]
+
+    # ----------------------------
+    # INFO CARDS
+    # ----------------------------
+
+    st.subheader(
+        "Forecast Information"
     )
 
-    northeast = st.number_input(
-        "NorthEast Region Demand",
-        value=2500
+    col1, col2 = st.columns(2)
+
+    col1.metric(
+        "Peak Hour",
+        "Yes" if peak_hour else "No"
     )
 
-    # -----------------------------
+    col2.metric(
+        "Weekend",
+        "Yes" if is_weekend else "No"
+    )
+
+    # ----------------------------
     # PREDICTION
-    # -----------------------------
+    # ----------------------------
 
-    if st.button("Predict Demand"):
+    if st.button(
+        "⚡ Forecast Electricity Demand"
+    ):
 
         sample = [[
             hour,
             minute,
-            north,
-            west,
-            south,
-            east,
-            northeast
+            peak_hour,
+            is_weekend,
+            demand_lag_1,
+            demand_lag_2,
+            demand_lag_3,
+            rolling_avg_5
         ]]
 
-        prediction = model.predict(sample)
-
-        st.success(
-            f"Predicted All India Demand: {prediction[0]:.2f} MW"
+        prediction = model.predict(
+            sample
         )
 
-# ===================================
+        st.success(
+            f"⚡ Predicted All India Demand: {prediction[0]:,.2f} MW"
+        )
+
+        st.subheader("Forecast Result")
+
+        st.metric(
+            label="⚡ Predicted Electricity Demand",
+            value=f"{prediction[0]:,.0f} MW"
+            )
+
+# ====================================
 # ANALYTICS PAGE
-# ===================================
+# ====================================
 
 elif page == "Analytics":
 
-    st.title("📊 Demand Analytics")
-
-    # -----------------------------
-    # KPI CARDS
-    # -----------------------------
-
-    col1, col2, col3 = st.columns(3)
-
-    col1.metric(
-        "Maximum Demand",
-        f"{df['All_India_Demand'].max():.0f} MW"
+    st.title(
+        "📊 Demand Analytics"
     )
 
-    col2.metric(
-        "Minimum Demand",
-        f"{df['All_India_Demand'].min():.0f} MW"
+    st.subheader(
+        "Dataset Statistics"
     )
 
-    col3.metric(
-        "Average Demand",
-        f"{df['All_India_Demand'].mean():.0f} MW"
+    st.dataframe(
+        clean_df.describe()
     )
 
-    # -----------------------------
-    # EXTRA ANALYTICS
-    # -----------------------------
+    st.subheader(
+        "Demand Distribution"
+    )
 
-    st.subheader("Demand Statistics")
-
-    st.write(df.describe())
-
-    # -----------------------------
-    # HISTOGRAM
-    # -----------------------------
-
-    st.subheader("Demand Distribution")
-
-    fig3, ax3 = plt.subplots(figsize=(10, 5))
+    fig3, ax3 = plt.subplots(
+        figsize=(12, 4)
+    )
 
     ax3.hist(
-        df["All_India_Demand"],
+        clean_df["All_India_Demand"],
         bins=30
     )
 
-    ax3.set_title("Demand Distribution")
+    ax3.set_title(
+        "Demand Distribution"
+    )
 
-    ax3.set_xlabel("Demand (MW)")
+    ax3.set_xlabel(
+        "Demand (MW)"
+    )
 
-    ax3.set_ylabel("Frequency")
+    ax3.set_ylabel(
+        "Frequency"
+    )
+
+    ax3.grid(True)
 
     st.pyplot(fig3)
 
+# ====================================
+# FOOTER
+# ====================================
+
 st.markdown("---")
+
 st.markdown(
     "Developed by Fazal | AI & Data Science Project"
 )

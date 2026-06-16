@@ -1,0 +1,61 @@
+=========================================
+ ELECTRICITY DEMAND FORECASTING ANALYSIS
+=========================================
+
+1. HEAD OF DATASET
+-----------------------------------------
+                 Time North_Region West_Region South_Region East_Region
+1 2026-02-07 00:00:00     43236.42    57787.95     43015.79    19246.69
+2 2026-02-07 00:01:00     43145.33    57788.05     42964.64    19266.97
+3 2026-02-07 00:02:00     43079.66    57793.44     42964.41    19119.64
+4 2026-02-07 00:03:00     42970.43    57662.72     43214.32    19083.79
+5 2026-02-07 00:04:00     42996.52    57656.54     43361.89    19036.61
+6 2026-02-07 00:05:00     42903.36    57660.27     43500.30    19057.45
+  NorthEast_Region All_India_Demand Hour Minute
+1         1881.733         165168.6    0      0
+2         1860.625         165025.6    0      1
+3         1855.566         164812.7    0      2
+4         1854.255         164785.5    0      3
+5         1854.972         164906.5    0      4
+6         1850.032         164971.4    0      5
+
+
+2. DATASET SUMMARY
+-----------------------------------------
+     Time            North_Region    West_Region     South_Region  
+ Length:1440        Min.   :38510   Min.   :55387   Min.   :42964  
+ Class :character   1st Qu.:45058   1st Qu.:58687   1st Qu.:46790  
+ Mode  :character   Median :53306   Median :69841   Median :52636  
+                    Mean   :52357   Mean   :67155   Mean   :53688  
+                    3rd Qu.:58950   3rd Qu.:73540   3rd Qu.:61597  
+                    Max.   :67103   Max.   :81831   Max.   :62885  
+  East_Region    NorthEast_Region All_India_Demand      Hour      
+ Min.   :17857   Min.   :1495     Min.   :158896   Min.   : 0.00  
+ 1st Qu.:19092   1st Qu.:1860     1st Qu.:170633   1st Qu.: 5.75  
+ Median :21122   Median :2134     Median :205453   Median :11.50  
+ Mean   :20875   Mean   :2159     Mean   :196234   Mean   :11.50  
+ 3rd Qu.:22403   3rd Qu.:2402     3rd Qu.:210783   3rd Qu.:17.25  
+ Max.   :24637   Max.   :2971     Max.   :235957   Max.   :23.00  
+     Minute     
+ Min.   : 0.00  
+ 1st Qu.:14.75  
+ Median :29.50  
+ Mean   :29.50  
+ 3rd Qu.:44.25  
+ Max.   :59.00  
+
+
+3. AVERAGE ELECTRICITY DEMAND
+-----------------------------------------
+[1] 196234
+
+
+4. MAXIMURStudioGD 
+        2 
+RStudioGD 
+        2 
+=====================================
+ R ANALYSIS COMPLETED SUCCESSFULLY!
+=====================================
+Report saved in: reports/
+Plots saved in: visuals/
